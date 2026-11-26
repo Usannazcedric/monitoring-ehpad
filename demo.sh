@@ -9,7 +9,7 @@ set -euo pipefail
 cd "$(dirname "$0")"
 
 # Projet Wokwi du Projet 1 (firmware/p1_wokwi), sauvegardé sur le compte de l'équipe.
-WOKWI_URL="${WOKWI_URL:-https://wokwi.com/projects/480574192585000961}"
+WOKWI_URL="${WOKWI_URL:-https://wokwi.com/projects/481779436833568769}"
 
 # Sans Ollama : son image pèse 2,7 Go et il ne sert qu'aux résumés quotidiens.
 SERVICES="mosquitto redis influxdb simulator backend ws-gateway frontend"

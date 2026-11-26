@@ -179,19 +179,19 @@ int lastCancel = HIGH;
 unsigned long lastCancelChange = 0;
 
 // Bouton CHUTE (demo) : rejoue une chute a la place des curseurs du MPU-6050.
-// Il ne declenche PAS l'alerte lui-meme : il fabrique le mouvement (choc, puis
-// immobile allonge sur le cote), et c'est la vraie regle en trois temps qui juge.
+// Il ne declenche PAS l'alerte lui-meme : il fabrique le mouvement d'une MONTRE AU
+// POIGNET qui tombe (bras qui part, main qui frappe le sol, bras qui bouge encore,
+// puis immobile au sol), et c'est la vraie regle en trois temps qui juge.
 // Un second appui releve la residente (retour aux valeurs du MPU-6050).
-enum FallScript { SCRIPT_OFF, SCRIPT_IMPACT, SCRIPT_FLOOR };
+enum FallScript { SCRIPT_OFF, SCRIPT_RUNNING };
 FallScript fallScript = SCRIPT_OFF;
 unsigned long fallScriptAt = 0;
-const unsigned long SCRIPT_IMPACT_MS = 200;  // duree du choc rejoue
 int lastFallBtn = HIGH;
 unsigned long lastFallBtnChange = 0;
 
 // Poignet simule (Wokwi). Les curseurs du MPU-6050 et le potentiometre sont fixes,
 // un vrai poignet ne l'est jamais : la carte ajoute un leger tremblement, un geste
-// du bras toutes les 8 a 20 s (1,5 s, moins de 1,2 g) et un pouls qui varie un peu.
+// du bras toutes les 8 a 20 s (1,5 s, moins de 1,7 g) et un pouls qui varie un peu.
 // Rien n'approche le seuil de choc (2 g) : la chute reste jugee sur les curseurs ou
 // le bouton CHUTE. Pas de geste pendant l'analyse d'un choc, le compte a rebours,
 // ni quand la residente est allongee. Mettre false sur la vraie carte.
@@ -625,9 +625,11 @@ void applyWristMotion() {
   if (gestureActive() && upright && !busy) {
     float env = sin(PI * (float)(gestureUntil - now) / GESTURE_MS);  // monte puis redescend
     float w = 2 * PI * 1.5 * now / 1000.0;                            // bras qui balance a 1,5 Hz
-    ax += 0.30 * env * sin(w);
-    ay += 0.20 * env * cos(w);
-    az += 0.10 * env * sin(2 * w);
+    // Montre au poignet : balancement du bras jusqu'a ~1,6 g, et le cadran qui
+    // tourne un peu avec l'avant-bras (ordres de grandeur de FallAllD, poignet).
+    ax += 0.45 * env * sin(w);
+    ay += 0.30 * env * cos(w);
+    az += 0.15 * env * sin(2 * w);
   }
   // Tremblement : ecart-type ~0,006 g, tres en dessous du seuil d'immobilite (0,05 g).
   ax += random(-100, 101) / 10000.0;
@@ -636,13 +638,56 @@ void applyWristMotion() {
 }
 
 // Bouton CHUTE : remplace la lecture du MPU-6050 tant que le scenario tourne.
+// Profil d'une montre au poignet qui tombe, d'apres la forme des chutes du jeu
+// public FallAllD (capteur au poignet), en g, a 50 Hz :
+//   0    - 0,5 s : desequilibre, le bras part en avant (norme 0,4 a 1,3 g, le cadran tourne) ;
+//   0,5  - 0,7 s : la main frappe le sol, 3 pics qui s'amortissent (4,6 / 3,0 / 2,1 g) ;
+//   0,7  - 1,0 s : rebond du bras ;
+//   1,0  - 3,5 s : le bras bouge encore (elle essaie de se relever, puis renonce) ;
+//   apres 3,5 s  : au sol, avant-bras pose, cadran tourne vers le cote (rotation ~110 deg),
+//                  avec le tremblement d'un vrai poignet.
+// Au poignet, notre regle ne voit que 52 % des chutes FallAllD (dossier 4.2) : ce
+// profil est une chute qu'elle detecte, pas la preuve qu'elle les detecte toutes.
 void applyFallScript() {
   if (fallScript == SCRIPT_OFF) return;
-  if (fallScript == SCRIPT_IMPACT) {
-    if (millis() - fallScriptAt < SCRIPT_IMPACT_MS) { ax = 2.5; ay = 0; az = 0.5; return; }  // choc 2,5 g
-    fallScript = SCRIPT_FLOOR;
+  float t = (millis() - fallScriptAt) / 1000.0;  // secondes depuis l'appui
+  // Position finale au sol : avant-bras sur le sol, cadran vers le cote.
+  const float FX = 0.15, FY = 0.94, FZ = -0.30;
+  if (t < 0.5) {
+    // Desequilibre : chute libre partielle (la norme baisse) et rotation du poignet.
+    float k = t / 0.5;
+    float dip = 1.0 - 0.6 * sin(PI * k);              // 1 g -> 0,4 g -> 1 g
+    ax = dip * (0.35 * sin(PI * k) + 0.25 * sin(2 * PI * 6 * t));
+    ay = dip * (0.70 * k);
+    az = dip * (1.0 - 0.6 * k);
+  } else if (t < 0.7) {
+    // Impact main / avant-bras au sol : trois pics amortis.
+    float u = t - 0.5;
+    float peak = 0;
+    if (u < 0.04)       peak = 4.6;
+    else if (u < 0.08)  peak = 1.2;
+    else if (u < 0.12)  peak = 3.0;
+    else if (u < 0.16)  peak = 0.9;
+    else                peak = 2.1;
+    ax = peak * 0.55; ay = peak * 0.70; az = peak * -0.45;
+  } else if (t < 1.0) {
+    // Rebond : oscillation autour de la position au sol.
+    float r = 0.35 * sin(2 * PI * 8 * t) * (1.0 - (t - 0.7) / 0.3);
+    ax = FX + r; ay = FY - r * 0.5; az = FZ + r * 0.4;
+  } else if (t < 3.5) {
+    // Le bras bouge encore : tentative de se relever qui faiblit.
+    float e = 1.0 - (t - 1.0) / 2.5;
+    float w = 2 * PI * 1.2 * t;
+    ax = FX + 0.25 * e * sin(w);
+    ay = FY + 0.15 * e * cos(w);
+    az = FZ + 0.20 * e * sin(2 * w);
+  } else {
+    ax = FX; ay = FY; az = FZ;
   }
-  ax = 1.0; ay = 0; az = 0;  // au sol, sur le cote, immobile : pesanteur tournee de 90 degres
+  // Tremblement du poignet : ecart-type ~0,006 g, sous le seuil d'immobilite (0,05 g).
+  ax += random(-100, 101) / 10000.0;
+  ay += random(-100, 101) / 10000.0;
+  az += random(-100, 101) / 10000.0;
 }
 
 void readFallButton() {
@@ -652,9 +697,10 @@ void readFallButton() {
   lastFallBtn = state;
   if (state != LOW) return;  // pull-up : LOW = bouton presse
   if (fallScript == SCRIPT_OFF) {
-    fallScript = SCRIPT_IMPACT;
+    fallScript = SCRIPT_RUNNING;
     fallScriptAt = millis();
-    Serial.println("[DEMO] bouton CHUTE : choc puis immobile au sol. La regle de detection juge...");
+    Serial.println("[DEMO] bouton CHUTE : chute au poignet (desequilibre, main au sol, bras qui bouge, "
+                   "puis immobile). La regle de detection juge...");
   } else {
     fallScript = SCRIPT_OFF;
     Serial.println("[DEMO] bouton CHUTE : residente relevee, retour aux valeurs du MPU-6050");
