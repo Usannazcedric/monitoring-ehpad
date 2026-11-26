@@ -110,7 +110,8 @@ export function reasonLabel(reason?: string | null): string {
   if (/^ml risk/i.test(r)) return "Risque de dégradation calculé élevé";
   if (/^auto-escalated/i.test(r)) return "Escalade automatique : alerte non prise en charge";
   if (/appel SOS/i.test(r)) return "Appel SOS de la résidente";
-  if (/bracelet non porte/i.test(r)) return "Bracelet non porté : mesures suspendues";
+  if (/bracelet non porte/i.test(r)) return "Bracelet non porté depuis 30 s : mesures suspendues";
+  if (/bracelet retire/i.test(r)) return "Bracelet retiré : mesures suspendues";
   if (/chute annulee/i.test(r)) return "Chute annulée par la résidente : passage à la ronde";
   return r.charAt(0).toUpperCase() + r.slice(1);
 }

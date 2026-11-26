@@ -38,7 +38,7 @@ const STEPS: { time: string; title: string; doIt: string; say: string }[] = [
   },
   {
     time: "30 s", title: "Robustesse et autonomie",
-    doIt: "Basculer l'interrupteur « porté » : plus de mesures, puis alerte au bout de 30 s.",
+    doIt: "Basculer l'interrupteur « porté » : plus de mesures, Information tout de suite, puis Attention au bout de 30 s.",
     say: "« Bracelet retiré : on n'envoie rien de faux, et le poste est prévenu. Autonomie calculée : 10 jours sur 300 mAh avec l'accéléromètre du kit, 21,5 avec un accéléromètre qui réveille la carte sur un choc. »",
   },
   {
@@ -52,7 +52,7 @@ const GESTURES: { gesture: string; result: string }[] = [
   { gesture: "MPU-6050 : X à 2, puis X = 1 et Z = 0, ne plus toucher", result: "Bips 15 s, puis Urgence : chute" },
   { gesture: "Même chute, puis bouton vert ANNULER pendant les bips", result: "Information « chute annulée » ; l'alerte repart si elle reste couchée 60 s" },
   { gesture: "MPU-6050 : X à 2, puis retour X = 0 et Z = 1", result: "Rien : « assis lourdement ? »" },
-  { gesture: "Interrupteur de droite (bracelet retiré)", result: "Plus de mesures, puis Attention au bout de 30 s" },
+  { gesture: "Interrupteur de droite (bracelet retiré)", result: "Plus de mesures, Information tout de suite, puis Attention au bout de 30 s" },
   { gesture: "Bouton rouge", result: "Danger vital en moins d'une seconde" },
 ];
 

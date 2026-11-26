@@ -772,6 +772,9 @@ void readWorn() {
     hrCount = 0;
     resetFallDetector();
     Serial.println("[PORT] bracelet RETIRE : aucune mesure n'est plus envoyee");
+    // Signale tout de suite au poste (Information), pour qu'il voie le retrait
+    // sans attendre ; l'alerte monte en Attention si cela dure.
+    if (mqtt.connected()) publishAlert(LEVEL_INFORMATION, "bracelet retire : mesures suspendues");
   } else {
     Serial.println("[PORT] bracelet remis : reprise des mesures");
   }
