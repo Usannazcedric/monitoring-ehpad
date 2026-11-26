@@ -65,8 +65,13 @@ public. Détail dans [`docs/contrat_mqtt.md`](docs/contrat_mqtt.md) §6.
 ```bash
 git clone https://github.com/Usannazcedric/monitoring-ehpad.git
 cd monitoring-ehpad
-docker compose up -d --build
+./demo.sh
 ```
+
+`./demo.sh` crée au premier lancement un fichier `.env`, ignoré par Git, avec des
+identifiants InfluxDB aléatoires : aucun mot de passe ni jeton n'est dans le dépôt.
+Sans ce script : `cp .env.example .env`, remplissez les deux valeurs vides, puis
+`docker compose up -d --build`.
 
 Attendre que les services soient `healthy` (~30 s, plus le pull du modèle Ollama ~2 GB au premier démarrage). Puis ouvrir :
 
@@ -191,7 +196,7 @@ curl -X POST http://localhost:9100/scenario/R002 \
 | `MQTT_HOST` | tous | `mosquitto` | Hôte MQTT |
 | `REDIS_URL` | backend | `redis://redis:6379` | URL Redis |
 | `INFLUX_URL` | backend | `http://influxdb:8086` | URL Influx |
-| `INFLUX_TOKEN` | backend | `ehpad-token-dev` | Token Influx (dev only) |
+| `INFLUX_PASSWORD`, `INFLUX_ADMIN_TOKEN` | influxdb, backend | aucun : générés par `./demo.sh` dans `.env` | Identifiants InfluxDB. Jamais dans le dépôt : `.env` est ignoré par Git |
 | `MODELS_DIR` | backend | `/models` | Persistance des modèles ML |
 | `OLLAMA_URL` | backend | `http://ollama:11434` | URL Ollama |
 | `OLLAMA_MODEL` | backend, ollama-init | `llama3.2:3b` | Modèle LLM utilisé |

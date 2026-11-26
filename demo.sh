@@ -15,7 +15,14 @@ WOKWI_URL="${WOKWI_URL:-https://wokwi.com/projects/481781122754380801}"
 SERVICES="mosquitto redis influxdb simulator backend ws-gateway frontend"
 
 if [ "${1:-}" = "stop" ]; then
-  docker compose down
+  # Sans .env, docker compose refuse de lire le fichier : des valeurs factices
+  # suffisent pour arrêter (rien n'est créé).
+  if [ -f .env ]; then
+    docker compose down
+  else
+    factice="arret-$(date +%s)"
+    INFLUX_PASSWORD="$factice" INFLUX_ADMIN_TOKEN="$factice" docker compose down
+  fi
   exit 0
 fi
 
@@ -25,7 +32,34 @@ if ! docker info >/dev/null 2>&1; then
   until docker info >/dev/null 2>&1; do sleep 2; done
 fi
 
-docker compose up -d $SERVICES
+# Identifiants InfluxDB : jamais dans le dépôt (règle du Projet 1, −5 points).
+# Créés au premier lancement dans .env, ignoré par Git.
+if [ ! -f .env ]; then
+  gen() { openssl rand -hex 24 2>/dev/null || LC_ALL=C tr -dc 'a-f0-9' </dev/urandom | head -c 48; }
+  (umask 077
+   {
+     echo "# Généré par ./demo.sh le $(date +%d/%m/%Y). Ne jamais versionner (.gitignore)."
+     echo "INFLUX_PASSWORD=$(gen)"
+     echo "INFLUX_ADMIN_TOKEN=$(gen)"
+   } > .env)
+  echo "Identifiants InfluxDB générés dans .env (non versionné)."
+  # Une base InfluxDB créée avant ne connaît pas ces nouveaux identifiants :
+  # on la recrée. Elle ne contient que des données fictives.
+  project="${COMPOSE_PROJECT_NAME:-$(basename "$PWD" | tr '[:upper:]' '[:lower:]')}"
+  vol=$(docker volume ls -q --filter "label=com.docker.compose.project=$project" \
+                            --filter "label=com.docker.compose.volume=influx-data")
+  if [ -n "$vol" ]; then
+    echo "Base InfluxDB créée avec d'anciens identifiants : recréée (données fictives)."
+    docker compose rm -sf influxdb >/dev/null 2>&1 || true
+    docker volume rm "$vol" >/dev/null
+  fi
+fi
+
+# --build : après un git pull, sans lui, on lancerait l'ancien code (rapide si rien n'a changé).
+docker compose up -d --build $SERVICES
+# nginx (le tableau de bord) garde l'adresse des conteneurs qu'il a vus au démarrage :
+# si le serveur ou le simulateur viennent d'être recréés, il répond 502. On le relance.
+docker compose restart frontend >/dev/null
 
 printf "Attente du tableau de bord"
 until curl -sf http://localhost:8000/health >/dev/null && curl -sf http://localhost:3000 >/dev/null; do

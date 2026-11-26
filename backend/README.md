@@ -17,7 +17,7 @@ MQTT ingest + Redis state cache + InfluxDB history + read-only REST API.
 | MQTT_PORT       | 1883                  |
 | REDIS_URL       | redis://redis:6379    |
 | INFLUX_URL      | http://influxdb:8086  |
-| INFLUX_TOKEN    | ehpad-token-dev       |
+| INFLUX_TOKEN    | aucun (requis, via `.env`) |
 | INFLUX_ORG      | ehpad                 |
 | INFLUX_BUCKET   | ehpad_vitals          |
 | API_PORT        | 8000                  |

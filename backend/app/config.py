@@ -27,7 +27,7 @@ class Settings:
             mqtt_port=int(os.getenv("MQTT_PORT", "1883")),
             redis_url=os.getenv("REDIS_URL", "redis://redis:6379"),
             influx_url=os.getenv("INFLUX_URL", "http://influxdb:8086"),
-            influx_token=os.getenv("INFLUX_TOKEN", "ehpad-token-dev"),
+            influx_token=os.getenv("INFLUX_TOKEN", ""),  # jamais de jeton dans le code
             influx_org=os.getenv("INFLUX_ORG", "ehpad"),
             influx_bucket=os.getenv("INFLUX_BUCKET", "ehpad_vitals"),
             api_port=int(os.getenv("API_PORT", "8000")),

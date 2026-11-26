@@ -38,11 +38,12 @@ services:
     environment:
       DOCKER_INFLUXDB_INIT_MODE: setup
       DOCKER_INFLUXDB_INIT_USERNAME: ${INFLUX_USERNAME:-admin}
-      DOCKER_INFLUXDB_INIT_PASSWORD: ${INFLUX_PASSWORD:-ehpad-admin}
+      # Identifiants jamais dans le dépôt : ./demo.sh les génère dans .env (non versionné).
+      DOCKER_INFLUXDB_INIT_PASSWORD: ${INFLUX_PASSWORD:?manquant, lancez ./demo.sh (il cree .env) ou copiez .env.example en .env}
       DOCKER_INFLUXDB_INIT_ORG: ${INFLUX_ORG:-ehpad}
       DOCKER_INFLUXDB_INIT_BUCKET: ${INFLUX_BUCKET:-ehpad_vitals}
       DOCKER_INFLUXDB_INIT_RETENTION: 720h
-      DOCKER_INFLUXDB_INIT_ADMIN_TOKEN: ${INFLUX_ADMIN_TOKEN:-ehpad-token-dev}
+      DOCKER_INFLUXDB_INIT_ADMIN_TOKEN: ${INFLUX_ADMIN_TOKEN:?manquant, lancez ./demo.sh (il cree .env) ou copiez .env.example en .env}
     volumes:
       - influx-data:/var/lib/influxdb2
     restart: unless-stopped
@@ -97,7 +98,7 @@ services:
       MQTT_PORT: 1883
       REDIS_URL: redis://redis:6379
       INFLUX_URL: http://influxdb:8086
-      INFLUX_TOKEN: ehpad-token-dev
+      INFLUX_TOKEN: ${INFLUX_ADMIN_TOKEN:?manquant, lancez ./demo.sh (il cree .env) ou copiez .env.example en .env}
       INFLUX_ORG: ehpad
       INFLUX_BUCKET: ehpad_vitals
       LOG_LEVEL: INFO
