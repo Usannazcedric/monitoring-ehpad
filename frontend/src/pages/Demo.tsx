@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/Button";
 import { secondsSince, STALE_AFTER_S } from "@/lib/format";
 import { BRACELET_RESIDENT, residentInfo } from "@/lib/residents";
 
-const WOKWI_URL = "https://wokwi.com/projects/481779436833568769";
+const WOKWI_URL = "https://wokwi.com/projects/481781122754380801";
 
 // Déroulé de la démo : 5 minutes, 7 temps (guide « La démo idéale »), adapté au cas A.
 const STEPS: { time: string; title: string; doIt: string; say: string }[] = [
