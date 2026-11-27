@@ -153,7 +153,7 @@ export function BraceletPage() {
         <h1 className="text-[26px] font-semibold tracking-tight text-white">Bracelet Veilleur</h1>
         <p className="mt-1 text-[14px] text-zinc-500">
           Ce que porte la résidente : pas d'écran, un anneau lumineux, un bouton d'appel et un bouton pour annuler une fausse alerte.
-          Maquette de ce qu'on attend du bracelet acheté (dossier, partie 3.2).
+          Maquette du bracelet qu'on construira (dossier, partie 3.2).
         </p>
       </header>
 

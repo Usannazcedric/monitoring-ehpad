@@ -25,7 +25,7 @@
     <circle cx="6" cy="0" r="5" fill="#2563eb"/><text x="16" y="4" class="t">MBA 1 (Digi4, avril 2026)</text>
     <circle cx="186" cy="0" r="5" fill="#0d9488"/><text x="196" y="4" class="t">Module 1 du MBA 2 (oct. 2026)</text>
     <circle cx="6" cy="22" r="5" fill="#ea580c"/><text x="16" y="26" class="t">Ajouté au Projet 1 (30 oct.)</text>
-    <circle cx="186" cy="22" r="5" fill="#94a3b8"/><text x="196" y="26" class="t">Vrai produit : à construire ou acheter</text>
+    <circle cx="186" cy="22" r="5" fill="#94a3b8"/><text x="196" y="26" class="t">Vrai produit : à construire</text>
   </g>
 
   <!-- ===================== LIGNE 1 : PROTOTYPE ===================== -->
@@ -103,11 +103,11 @@
 
   <rect x="25" y="464" width="170" height="164" rx="8" class="box2"/>
   <text x="37" y="486" class="head">1. Capteurs</text>
-  <text class="t"><tspan x="37" y="508">Bracelet CE (acheté) :</tspan><tspan x="37" dy="15">accéléromètre basse</tspan><tspan x="37" dy="15">conso, détection de</tspan><tspan x="37" dy="15">port, boutons appel et</tspan><tspan x="37" dy="15">« Annuler », vibreur</tspan><tspan x="37" dy="23">Chambre : présence au</tspan><tspan x="37" dy="15">lit, porte (du commerce)</tspan></text>
+  <text class="t"><tspan x="37" y="508">Notre bracelet :</tspan><tspan x="37" dy="15">accéléromètre basse</tspan><tspan x="37" dy="15">conso, détection de</tspan><tspan x="37" dy="15">port, boutons appel et</tspan><tspan x="37" dy="15">« Annuler », vibreur</tspan><tspan x="37" dy="23">Chambre : présence au</tspan><tspan x="37" dy="15">lit, porte</tspan></text>
 
   <rect x="221" y="464" width="170" height="164" rx="8" class="box2"/>
   <text x="233" y="486" class="head">2. Électronique</text>
-  <text class="t"><tspan x="233" y="508">Celle du bracelet</tspan><tspan x="233" dy="15">(fabricant), réveillée</tspan><tspan x="233" dy="15">par un choc</tspan><tspan x="233" dy="23">Passerelle BLE par</tspan><tspan x="233" dy="15">chambre ou couloir :</tspan><tspan x="233" dy="15">notre règle de chute</tspan><tspan x="233" dy="15">y tourne</tspan></text>
+  <text class="t"><tspan x="233" y="508">Celle de notre</tspan><tspan x="233" dy="15">bracelet, réveillée</tspan><tspan x="233" dy="15">par un choc</tspan><tspan x="233" dy="23">Passerelle BLE par</tspan><tspan x="233" dy="15">chambre ou couloir :</tspan><tspan x="233" dy="15">notre règle de chute</tspan><tspan x="233" dy="15">y tourne</tspan></text>
 
   <rect x="417" y="464" width="170" height="164" rx="8" class="box2"/>
   <text x="429" y="486" class="head">3. Réseau</text>
